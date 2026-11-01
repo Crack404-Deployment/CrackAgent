@@ -14,10 +14,10 @@ from database.db import get_connection, update_lead_status
 
 # ── CONFIG ──────────────────────────────────────────────
 AGENCY_NAME       = "Crack404"
-AGENCY_WEBSITE    = "https://crack404.pythonanywhere.com/"
-AGENCY_EMAIL      = "crack404websol@gmail.com"
-AGENCY_WHATSAPP   = "+8801310692122"
-SENDER_NAME       = "Jyoti Prokash Anidya"
+AGENCY_WEBSITE    = "https://www.crack404.com/"
+AGENCY_EMAIL      = "contact.support@crack404.com"
+AGENCY_WHATSAPP   = "+8801852910989"
+SENDER_NAME       = "Jyoti Prokash Anindya"
 DRAFTS_DIR        = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "data", "drafts"

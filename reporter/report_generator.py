@@ -24,11 +24,11 @@ REPORTS_DIR       = os.path.join(
     "data", "reports"
 )
 AGENCY_NAME      = "Crack404"
-AGENCY_WEBSITE   = "https://crack404.pythonanywhere.com/"
-AGENCY_CONTACT   = "https://crack404.pythonanywhere.com/contact"
-AGENCY_EMAIL     = "crack404websol@gmail.com"
-AGENCY_WHATSAPP  = "https://wa.me/8801310692122"
-WHATSAPP_NUMBER  = "+880 1310-692122"
+AGENCY_WEBSITE   = "https://www.crack404.com/"
+AGENCY_CONTACT   = "https://www.crack404.com/contact"
+AGENCY_EMAIL     = "contact.support@crack404.com"
+AGENCY_WHATSAPP  = "https://wa.me/8801852910989"
+WHATSAPP_NUMBER  = "+8801852-910989"
 # ────────────────────────────────────────────────────────
 
 # ── COLORS ──────────────────────────────────────────────
@@ -383,7 +383,7 @@ def create_pdf_report(lead: dict, summary: str) -> str:
     story.append(Paragraph(
         f'This report was prepared by <b>{AGENCY_NAME}</b> | '
         f'<a href="mailto:{AGENCY_EMAIL}" color="#0F3460"><u>{AGENCY_EMAIL}</u></a> | '
-        f'<a href="{AGENCY_WEBSITE}" color="#0F3460"><u>https://crack404.pythonanywhere.com/</u></a>',
+        f'<a href="{AGENCY_WEBSITE}" color="#0F3460"><u>https://crack404.com/</u></a>',
         s_footer
     ))
     story.append(Paragraph(
