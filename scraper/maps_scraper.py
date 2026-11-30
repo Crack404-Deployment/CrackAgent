@@ -16,9 +16,11 @@ GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
 OUTPUT_DIR          = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"
 )
+# Load max leads dynamically from .env, default to 30 if missing
+MAX_LEADS = int(os.getenv("MAX_LEADS_PER_RUN", 30))
 # ────────────────────────────────────────────────────────
 
-def scrape_google_maps(query: str, location: str, max_results: int = 30) -> list:
+def scrape_google_maps(query: str, location: str, max_results: int = MAX_LEADS) -> list:
     """
     Fetch businesses from Google Maps using the Places API (New).
     """
@@ -32,7 +34,8 @@ def scrape_google_maps(query: str, location: str, max_results: int = 30) -> list
     headers = {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryType,places.businessStatus"
+        # nextPageToken is now explicitly requested in the FieldMask
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryType,places.businessStatus,nextPageToken"
     }
 
     page_token = ""
@@ -40,7 +43,7 @@ def scrape_google_maps(query: str, location: str, max_results: int = 30) -> list
     while len(results) < max_results:
         data = {
             "textQuery": search_term,
-            "pageSize": 20  # Google API max page size
+            "pageSize": 20  # Google API max page size limit (do not change)
         }
         if page_token:
             data["pageToken"] = page_token
@@ -131,9 +134,17 @@ def save_to_csv(data: list, query: str, location: str) -> str:
 
 if __name__ == "__main__":
     init_db()
-    # Changed test query to target businesses likely to need custom software/apps
-    data = scrape_google_maps("real estate agencies", "Dhaka, Bangladesh", 10)
-    save_to_csv(data, "real estate agencies", "Dhaka, Bangladesh")
+    
+    # Dynamically pull target criteria from .env (no hardcoded fallback values)
+    target_niche = os.getenv("TARGET_NICHE")
+    target_location = os.getenv("TARGET_LOCATION")
+    
+    if not target_niche or not target_location:
+        print("[!] Error: TARGET_NICHE or TARGET_LOCATION is missing in the .env file.")
+        sys.exit(1)
+        
+    data = scrape_google_maps(target_niche, target_location, MAX_LEADS)
+    save_to_csv(data, target_niche, target_location)
 
     inserted = 0
     skipped  = 0

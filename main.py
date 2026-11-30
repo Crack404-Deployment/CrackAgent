@@ -20,20 +20,10 @@ from emailer.compose           import run_email_composer
 from emailer.send              import run_sender
 
 # ── CONFIG ──────────────────────────────────────────────
-SEARCH_QUERIES = [
-    ("real estate agency", "London, UK"),
-    ("real estate agency", "Manchester, UK"),
-    ("logistics company", "London, UK"),
-    ("logistics company", "Birmingham, UK"),
-    ("manufacturing company", "Leeds, UK"),
-    ("manufacturing company", "Sheffield, UK"),
-    ("healthcare clinic", "London, UK"),
-    ("dental clinic", "London, UK"),
-    ("wholesale distributor", "London, UK"),
-    ("accounting firm", "London, UK"),
-]
-MAX_RESULTS  = 30
-RUN_TIME     = "09:00"  # run daily at 9am
+TARGET_NICHE = os.getenv("TARGET_NICHE")
+TARGET_LOCATION = os.getenv("TARGET_LOCATION")
+MAX_RESULTS = int(os.getenv("MAX_LEADS_PER_RUN", 30))
+RUN_TIME = "09:00"  # run daily at 9am
 # ────────────────────────────────────────────────────────
 
 
@@ -45,10 +35,16 @@ async def scrape_phase():
 
     init_db()
 
-    for query, location in SEARCH_QUERIES:
-        print(f"\n[+] Scraping: {query} in {location}")
-        data = scrape_google_maps(query, location, MAX_RESULTS)
+    if not TARGET_NICHE or not TARGET_LOCATION:
+        print("[!] Error: TARGET_NICHE or TARGET_LOCATION is missing in the .env file.")
+        return
 
+    print(f"\n[+] Scraping: {TARGET_NICHE} in {TARGET_LOCATION}")
+    data = scrape_google_maps(TARGET_NICHE, TARGET_LOCATION, MAX_RESULTS)
+
+    if not data:
+        print("0 data collected")
+    else:
         inserted = 0
         skipped  = 0
         for business in data:
